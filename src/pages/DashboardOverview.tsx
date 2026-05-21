@@ -188,7 +188,9 @@ export default function DashboardOverview() {
   const handleStatusCycle = async (a: EnrichedAufgaben) => {
     const keys = ['offen', 'in_bearbeitung', 'erledigt'];
     const current = a.fields.status?.key ?? 'offen';
-    const next = keys[(keys.indexOf(current) + 1) % keys.length];
+    const idx = keys.indexOf(current);
+    if (idx === keys.length - 1) return; // already at last status, no further transition
+    const next = keys[idx + 1];
     await LivingAppsService.updateAufgabenEntry(a.record_id, { status: next });
     fetchAll();
   };
