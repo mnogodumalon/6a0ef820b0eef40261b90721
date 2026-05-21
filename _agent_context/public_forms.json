@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "forms": [
+    {
+      "entity": "kalender",
+      "app_id": "6a0ef80b637a13195a5277f8",
+      "path": "/rest/apps/6a0ef80b637a13195a5277f8/records",
+      "allowed_fields": [
+        "titel",
+        "beschreibung",
+        "beginn",
+        "ende",
+        "ort",
+        "kategorie",
+        "wiederholung",
+        "erinnerung",
+        "notizen"
+      ],
+      "pow": true,
+      "pow_difficulty": 50000,
+      "title": "Kalender — Formular"
+    },
+    {
+      "entity": "aufgaben",
+      "app_id": "6a0ef810b4c94bcf7e1eb806",
+      "path": "/rest/apps/6a0ef810b4c94bcf7e1eb806/records",
+      "allowed_fields": [
+        "aufgabe_titel",
+        "aufgabe_beschreibung",
+        "prioritaet_nummer",
+        "status",
+        "faelligkeitsdatum",
+        "aufgabe_kategorie",
+        "aufgabe_notizen"
+      ],
+      "pow": true,
+      "pow_difficulty": 50000,
+      "title": "Aufgaben — Formular"
+    }
+  ]
+}

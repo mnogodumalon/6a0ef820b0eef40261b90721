@@ -1,0 +1,29 @@
+{
+  "entities": {
+    "Kalender": {
+      "placeholders_set": 8,
+      "defaults_keys": [
+        "beginn",
+        "ende",
+        "kategorie",
+        "wiederholung",
+        "erinnerung"
+      ],
+      "computed_keys": [
+        "_kalender_dauer_stunden"
+      ],
+      "reason": "Dauer zwischen Beginn und Ende (Informations-Anzeige); keine Preise/Kosten, daher keine weiteren Berechnungen"
+    },
+    "Aufgaben": {
+      "placeholders_set": 8,
+      "defaults_keys": [
+        "faelligkeitsdatum",
+        "status",
+        "aufgabe_kategorie",
+        "prioritaet_nummer"
+      ],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten-/Organisations-Entity: keine numerischen Beziehungen, keine applookup-Preis-Ketten, keine Mengen-Multiplikationen möglich"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "KalenderDialog.tsx": {
+    "titel": "z. B. Team-Meeting",
+    "beschreibung": "Ablauf, Teilnehmer, Agendapunkte...",
+    "beginn": "Wann beginnt das Event?",
+    "ende": "Wann endet das Event?",
+    "ort": "z. B. Raum 42 oder Zoom-Link",
+    "kategorie": "z. B. Privat oder Dienstlich",
+    "wiederholung": "z. B. Keine oder Wöchentlich",
+    "erinnerung": "z. B. 15 Minuten vorher"
+  },
+  "AufgabenDialog.tsx": {
+    "aufgabe_titel": "z. B. Bericht fertigstellen",
+    "aufgabe_beschreibung": "Was muss erledigt werden?",
+    "prioritaet_nummer": "z. B. 1",
+    "status": "Wähle einen Status",
+    "faelligkeitsdatum": "Bis wann fällig?",
+    "aufgabe_kategorie": "z. B. Privat oder Dienstlich",
+    "termin": "Zugehöriges Ereignis wählen",
+    "aufgabe_notizen": "Tipps, Links, Kontakte, Blockerweiterungen..."
+  }
+}
