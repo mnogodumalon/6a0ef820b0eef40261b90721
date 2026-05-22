@@ -1,3 +1,0 @@
-- Kalender (kalender): titel[string/text], beschreibung[string/textarea], beginn[date/datetimeminute], ende[date/datetimeminute], ort[string/text], kategorie[lookup/radio], wiederholung[lookup/select], erinnerung[lookup/select], notizen[string/textarea]
-- Aufgaben (aufgaben): aufgabe_titel[string/text], aufgabe_beschreibung[string/textarea], prioritaet_nummer[number], status[lookup/radio], faelligkeitsdatum[date/date], aufgabe_kategorie[lookup/radio], termin[applookup/select], aufgabe_notizen[string/textarea]
-  → termin links to app_id 6a0ef80b637a13195a5277f8

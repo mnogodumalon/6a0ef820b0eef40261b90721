@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
 import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Aufgaben';
+import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { Textarea } from '@/components/ui/textarea';
 import { Combobox } from '@/components/Combobox';
 import { KalenderDialog } from '@/components/dialogs/KalenderDialog';
@@ -26,14 +27,27 @@ interface AufgabenDialogProps {
   onClose: () => void;
   onSubmit: (fields: Aufgaben['fields']) => Promise<void>;
   defaultValues?: Aufgaben['fields'];
+  /** Record id when editing — enables the attachments section. Omit on create. */
+  recordId?: string;
   kalenderList: Kalender[];
   enablePhotoScan?: boolean;
   enablePhotoLocation?: boolean;
 }
 
-export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, kalenderList, enablePhotoScan = true, enablePhotoLocation = true }: AufgabenDialogProps) {
+export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, recordId, kalenderList, enablePhotoScan = true, enablePhotoLocation = true }: AufgabenDialogProps) {
   const [fields, setFields] = useState<Partial<Aufgaben['fields']>>({});
   const [saving, setSaving] = useState(false);
+  // Dirty-tracking: in edit-mode the Speichern button is disabled until the
+  // user actually changes something. JSON.stringify is good enough for our
+  // fields (plain values + LookupValue objects + string arrays).
+  const isDirty = useMemo(() => {
+    if (!defaultValues) return true;  // create-mode: always allow submit
+    try {
+      return JSON.stringify(fields) !== JSON.stringify(defaultValues);
+    } catch {
+      return true;
+    }
+  }, [fields, defaultValues]);
   // Inline-Create state for "Kalender" target. The dropdown's
   // "+ Neuer …" option opens a sub-dialog; on submit we POST, add the new
   // record to the local `extraKalender` list, and select it in
@@ -259,7 +273,7 @@ export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, kalende
         <Label htmlFor="aufgabe_titel">Titel</Label>
         <Input
           id="aufgabe_titel"
-          placeholder="z. B. Bericht fertigstellen"
+          placeholder=""
           value={fields.aufgabe_titel ?? ''}
           onChange={e => setFields(f => ({ ...f, aufgabe_titel: e.target.value }))}
         />
@@ -270,7 +284,7 @@ export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, kalende
         <Label htmlFor="aufgabe_beschreibung">Beschreibung</Label>
         <Textarea
           id="aufgabe_beschreibung"
-          placeholder="Was muss erledigt werden?"
+          placeholder=""
           value={fields.aufgabe_beschreibung ?? ''}
           onChange={e => setFields(f => ({ ...f, aufgabe_beschreibung: e.target.value }))}
           rows={3}
@@ -285,7 +299,7 @@ export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, kalende
           type="number"
           step="any"
           {...numberInputProps(formEnhancements, 'prioritaet_nummer')}
-          placeholder="z. B. 1"
+          placeholder=""
           value={fields.prioritaet_nummer !== undefined ? fields.prioritaet_nummer : (computedValues['prioritaet_nummer'] ?? '')}
           onChange={e => setFields(f => ({ ...f, prioritaet_nummer: clampNumberValue(formEnhancements, 'prioritaet_nummer', e.target.value) }))}
         />
@@ -342,7 +356,7 @@ export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, kalende
         <Label htmlFor="faelligkeitsdatum">Fälligkeitsdatum</Label>
         <DatePicker
           id="faelligkeitsdatum"
-          placeholder="Bis wann fällig?"
+          placeholder=""
           mode="date"
           value={fields.faelligkeitsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, faelligkeitsdatum: v ?? undefined }))}
@@ -387,7 +401,7 @@ export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, kalende
         <Label htmlFor="termin">Termin</Label>
         <Combobox
           id="termin"
-          placeholder="Zugehöriges Ereignis wählen"
+          placeholder=""
           items={kalenderListAll.map(r => ({
             id: r.record_id,
             label: String(r.fields.titel ?? r.record_id),
@@ -406,7 +420,7 @@ export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, kalende
         <Label htmlFor="aufgabe_notizen">Notizen</Label>
         <Textarea
           id="aufgabe_notizen"
-          placeholder="Tipps, Links, Kontakte, Blockerweiterungen..."
+          placeholder=""
           value={fields.aufgabe_notizen ?? ''}
           onChange={e => setFields(f => ({ ...f, aufgabe_notizen: e.target.value }))}
           rows={3}
@@ -767,12 +781,17 @@ export function AufgabenDialog({ open, onClose, onSubmit, defaultValues, kalende
                 })()}
               </div>
             )}
+            {recordId && (
+              <div className="pt-2 border-t border-border">
+                <AttachmentsSection appId={APP_IDS.AUFGABEN} recordId={recordId} />
+              </div>
+            )}
           </div>
           <DialogFooter className="sticky bottom-0 border-t bg-background/95 backdrop-blur px-6 py-3 gap-2">
             <Button type="button" variant="outline" onClick={onClose}>Abbrechen</Button>
             <Button
               type="submit"
-              disabled={saving}
+              disabled={saving || !isDirty}
             >
               {saving ? 'Speichern...' : defaultValues ? 'Speichern' : 'Erstellen'}
             </Button>

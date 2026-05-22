@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
 import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Kalender';
+import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem,
@@ -28,13 +29,26 @@ interface KalenderDialogProps {
   onClose: () => void;
   onSubmit: (fields: Kalender['fields']) => Promise<void>;
   defaultValues?: Kalender['fields'];
+  /** Record id when editing — enables the attachments section. Omit on create. */
+  recordId?: string;
   enablePhotoScan?: boolean;
   enablePhotoLocation?: boolean;
 }
 
-export function KalenderDialog({ open, onClose, onSubmit, defaultValues, enablePhotoScan = true, enablePhotoLocation = true }: KalenderDialogProps) {
+export function KalenderDialog({ open, onClose, onSubmit, defaultValues, recordId, enablePhotoScan = true, enablePhotoLocation = true }: KalenderDialogProps) {
   const [fields, setFields] = useState<Partial<Kalender['fields']>>({});
   const [saving, setSaving] = useState(false);
+  // Dirty-tracking: in edit-mode the Speichern button is disabled until the
+  // user actually changes something. JSON.stringify is good enough for our
+  // fields (plain values + LookupValue objects + string arrays).
+  const isDirty = useMemo(() => {
+    if (!defaultValues) return true;  // create-mode: always allow submit
+    try {
+      return JSON.stringify(fields) !== JSON.stringify(defaultValues);
+    } catch {
+      return true;
+    }
+  }, [fields, defaultValues]);
   const [aiOpen, setAiOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanSuccess, setScanSuccess] = useState(false);
@@ -234,7 +248,7 @@ export function KalenderDialog({ open, onClose, onSubmit, defaultValues, enableP
         <Label htmlFor="titel">Titel</Label>
         <Input
           id="titel"
-          placeholder="z. B. Team-Meeting"
+          placeholder=""
           value={fields.titel ?? ''}
           onChange={e => setFields(f => ({ ...f, titel: e.target.value }))}
         />
@@ -245,7 +259,7 @@ export function KalenderDialog({ open, onClose, onSubmit, defaultValues, enableP
         <Label htmlFor="beschreibung">Beschreibung</Label>
         <Textarea
           id="beschreibung"
-          placeholder="Ablauf, Teilnehmer, Agendapunkte..."
+          placeholder=""
           value={fields.beschreibung ?? ''}
           onChange={e => setFields(f => ({ ...f, beschreibung: e.target.value }))}
           rows={3}
@@ -257,7 +271,7 @@ export function KalenderDialog({ open, onClose, onSubmit, defaultValues, enableP
         <Label htmlFor="beginn">Beginn</Label>
         <DatePicker
           id="beginn"
-          placeholder="Wann beginnt das Event?"
+          placeholder=""
           mode="datetime"
           value={fields.beginn ?? null}
           onChange={v => setFields(f => ({ ...f, beginn: v ?? undefined }))}
@@ -269,7 +283,7 @@ export function KalenderDialog({ open, onClose, onSubmit, defaultValues, enableP
         <Label htmlFor="ende">Ende</Label>
         <DatePicker
           id="ende"
-          placeholder="Wann endet das Event?"
+          placeholder=""
           mode="datetime"
           value={fields.ende ?? null}
           onChange={v => setFields(f => ({ ...f, ende: v ?? undefined }))}
@@ -281,7 +295,7 @@ export function KalenderDialog({ open, onClose, onSubmit, defaultValues, enableP
         <Label htmlFor="ort">Ort</Label>
         <Input
           id="ort"
-          placeholder="z. B. Raum 42 oder Zoom-Link"
+          placeholder=""
           value={fields.ort ?? ''}
           onChange={e => setFields(f => ({ ...f, ort: e.target.value }))}
         />
@@ -399,7 +413,7 @@ export function KalenderDialog({ open, onClose, onSubmit, defaultValues, enableP
           value={lookupKey(fields.erinnerung) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, erinnerung: v === 'none' ? undefined : v as any }))}
         >
-          <SelectTrigger id="erinnerung"><SelectValue placeholder="z. B. 15 Minuten vorher" /></SelectTrigger>
+          <SelectTrigger id="erinnerung"><SelectValue placeholder="" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="none">—</SelectItem>
             <SelectItem value="keine_erinnerung">Keine</SelectItem>
@@ -778,12 +792,17 @@ export function KalenderDialog({ open, onClose, onSubmit, defaultValues, enableP
                 })()}
               </div>
             )}
+            {recordId && (
+              <div className="pt-2 border-t border-border">
+                <AttachmentsSection appId={APP_IDS.KALENDER} recordId={recordId} />
+              </div>
+            )}
           </div>
           <DialogFooter className="sticky bottom-0 border-t bg-background/95 backdrop-blur px-6 py-3 gap-2">
             <Button type="button" variant="outline" onClick={onClose}>Abbrechen</Button>
             <Button
               type="submit"
-              disabled={saving}
+              disabled={saving || !isDirty}
             >
               {saving ? 'Speichern...' : defaultValues ? 'Speichern' : 'Erstellen'}
             </Button>

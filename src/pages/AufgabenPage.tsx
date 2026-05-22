@@ -230,6 +230,7 @@ export default function AufgabenPage() {
         onClose={() => { setDialogOpen(false); setEditingRecord(null); }}
         onSubmit={editingRecord ? handleUpdate : handleCreate}
         defaultValues={editingRecord?.fields}
+        recordId={editingRecord?.record_id}
         kalenderList={kalenderList}
         enablePhotoScan={AI_PHOTO_SCAN['Aufgaben']}
         enablePhotoLocation={AI_PHOTO_LOCATION['Aufgaben']}
